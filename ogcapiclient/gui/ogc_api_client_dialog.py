@@ -30,6 +30,7 @@ from ogcapiclient.gui.constants import (
     SUPPORTED_COLLECTIONS,
 )
 from ogcapiclient.gui.enums import CollectionModelColumn
+from ogcapiclient.gui.ogc_api_connection_dialog import ConnectionDialog
 from ogcapiclient.gui.utils import collection_type_to_string
 from ogcapiclient.qgis_backend.download_manager import DownloadManager
 from ogcapiclient.qgis_backend.layer_manager import LayerManager
@@ -102,7 +103,11 @@ class OgcApiClientDialog(BASE, WIDGET):
         self.button_add.setText(self.tr("Add"))
         self.button_add.setEnabled(False)
 
+        self.combo_connection.currentTextChanged.connect(self.update_connection)
         self.button_connect.clicked.connect(self.connect_to_server)
+        self.button_new.clicked.connect(self.new_connection)
+        self.button_edit.clicked.connect(self.edit_connection)
+        self.button_remove.clicked.connect(self.remove_connection)
         self.button_online.toggled.connect(self.toggle_offline_mode)
         self.button_add.clicked.connect(self.prepare_layers)
         self.buttonBox.helpRequested.connect(self.open_help)
@@ -110,6 +115,8 @@ class OgcApiClientDialog(BASE, WIDGET):
 
         self.button_online.setChecked(settings.value("ogcapiclient/online", True, bool))
         self.button_offline.setChecked(not self.button_online.isChecked())
+
+        self.populate_connections()
 
     def init_extent_selector(self) -> None:
         """Configures the extent selector widget to output in EPSG:4326."""
@@ -140,7 +147,17 @@ class OgcApiClientDialog(BASE, WIDGET):
         else:
             self.button_add.setText(self.tr("Add"))
 
+    def update_connection(self, connection: str) -> None:
+        """Updates selected connection."""
+        settings = QgsSettings()
+        settings.setValue("ogcapiclient/selected_connection", connection)
+
     def update_path(self, path: str) -> None:
+        """Updates cache path.
+
+        :param path: Selected path.
+        :type path: str
+        """
         settings = QgsSettings()
         settings.setValue("ogcapiclient/last_path", path)
         self.widget_cache_path.setDefaultRoot(path)
@@ -164,9 +181,75 @@ class OgcApiClientDialog(BASE, WIDGET):
             QUrl.fromLocalFile(os.path.join(PLUGIN_PATH, "help", "ogcapiclient.pdf"))
         )
 
+    def new_connection(self) -> None:
+        """Creates new connection."""
+        dlg = ConnectionDialog(self)
+        if dlg.exec():
+            self.populate_connections()
+
+    def edit_connection(self) -> None:
+        """Edits connection."""
+        dlg = ConnectionDialog(self, self.combo_connection.currentText())
+        dlg.setWindowTitle(self.tr("Edit OGC API Connection"))
+        if dlg.exec():
+            self.populate_connections()
+
+    def remove_connection(self) -> None:
+        """Removes connection."""
+        result = QMessageBox.question(
+            self,
+            self.tr("Confirm Delete"),
+            self.tr(
+                "Are you sure you want to remove the '{}' connection and all associated settings?"
+            ).format(self.combo_connection.currentText()),
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+        )
+        if result == QMessageBox.StandardButton.Yes:
+            settings = QgsSettings()
+            settings.remove(f"ogcapiclient/{self.combo_connection.currentText()}")
+            self.combo_connection.blockSignals(True)
+            self.combo_connection.removeItem(self.combo_connection.currentIndex())
+            self.combo_connection.blockSignals(False)
+            self.update_buttons()
+            self.update_selected_connection()
+
+    def update_buttons(self) -> None:
+        """Updates connection management buttons."""
+        if self.combo_connection.count() > 0:
+            self.button_connect.setEnabled(True)
+            self.button_edit.setEnabled(True)
+            self.button_remove.setEnabled(True)
+        else:
+            self.button_connect.setEnabled(False)
+            self.button_edit.setEnabled(False)
+            self.button_remove.setEnabled(False)
+
+    def update_selected_connection(self) -> None:
+        """Updates connection combobox."""
+        settings = QgsSettings()
+        selected = settings.value("/ogcapiclient/selected_connection", "", str)
+        self.combo_connection.setCurrentIndex(self.combo_connection.findText(selected))
+        if self.combo_connection.currentIndex() < 0:
+            self.combo_connection.setCurrentIndex(0)
+
+    def populate_connections(self) -> None:
+        """Populates combobox with available connections."""
+        settings = QgsSettings()
+        settings.beginGroup("ogcapiclient/")
+        self.combo_connection.blockSignals(True)
+        self.combo_connection.clear()
+        self.combo_connection.addItems(settings.childGroups())
+        self.combo_connection.blockSignals(False)
+        settings.endGroup()
+        self.update_buttons()
+        self.update_selected_connection()
+
     def connect_to_server(self) -> None:
         """Triggered by the 'Connect' button. Starts the discovery task."""
-        url = self.edit_server_url.text()
+        settings = QgsSettings()
+        url = settings.value(
+            f"ogcapiclient/{self.combo_connection.currentText()}/url", "", str
+        )
         if not url:
             QMessageBox.warning(
                 None, self.tr("Empty URL"), self.tr("Server URL is missed.")
@@ -176,7 +259,9 @@ class OgcApiClientDialog(BASE, WIDGET):
         self.button_connect.setEnabled(False)
         self.button_add.setEnabled(False)
 
-        auth_cfg = self.auth_widget.configId()
+        auth_cfg = settings.value(
+            f"ogcapiclient/{self.combo_connection.currentText()}/auth_cfg", "", str
+        )
 
         if self.model is not None:
             self.model.removeRows(0, self.model.rowCount())
@@ -193,7 +278,7 @@ class OgcApiClientDialog(BASE, WIDGET):
 
         self.task_manager.addTask(self.task)
 
-    def discovery_finished(self):
+    def discovery_finished(self) -> None:
         """Triggered when server discovery finishes."""
         self.button_connect.setEnabled(True)
         self.button_add.setEnabled(False)
@@ -300,7 +385,7 @@ class OgcApiClientDialog(BASE, WIDGET):
                 self.tr("Collections document contained no layers."),
             )
 
-    def prepare_layers(self):
+    def prepare_layers(self) -> None:
         """Prepares selected collections for adding to the project."""
         current_index = self.collections_tree.selectionModel().currentIndex()
         if not current_index.isValid():
@@ -314,7 +399,7 @@ class OgcApiClientDialog(BASE, WIDGET):
         else:
             self.offline_mode()
 
-    def online_mode(self):
+    def online_mode(self) -> None:
         """Prepares selected collections for addition to the project in online mode."""
         crs_map, items = self._selected_items()
         if not items:
@@ -322,7 +407,10 @@ class OgcApiClientDialog(BASE, WIDGET):
 
         self.button_add.setEnabled(False)
 
-        auth_cfg = self.auth_widget.configId()
+        settings = QgsSettings()
+        auth_cfg = settings.value(
+            f"ogcapiclient/{self.combo_connection.currentText()}/auth_cfg", "", str
+        )
 
         self.task = LayerPreparationTask(
             self.discovery_result.url, items, crs_map, auth_cfg
@@ -366,7 +454,7 @@ class OgcApiClientDialog(BASE, WIDGET):
         for layer in prepared_layers:
             _ = LayerManager.add_online_layer(layer, bbox)
 
-    def offline_mode(self):
+    def offline_mode(self) -> None:
         """Prepares selected collections for addition to the project in offline mode."""
         cache_root = self.widget_cache_path.filePath()
         if not cache_root:
@@ -437,7 +525,10 @@ class OgcApiClientDialog(BASE, WIDGET):
             self.button_add.setEnabled(True)
             return
 
-        auth_cfg = self.auth_widget.configId()
+        settings = QgsSettings()
+        auth_cfg = settings.value(
+            f"ogcapiclient/{self.combo_connection.currentText()}/auth_cfg", "", str
+        )
 
         self.task = DownloadTask(self.discovery_result.url, download_list, auth_cfg)
         self.task.taskTerminated.connect(self.download_finished)
