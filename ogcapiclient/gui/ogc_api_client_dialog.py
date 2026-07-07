@@ -6,6 +6,7 @@ import os
 from qgis.core import (
     QgsApplication,
     QgsCoordinateReferenceSystem,
+    QgsSettings,
     QgsTask,
     QgsTaskManager,
 )
@@ -90,7 +91,12 @@ class OgcApiClientDialog(BASE, WIDGET):
         )
 
         self.init_extent_selector()
+
+        settings = QgsSettings()
+        value = settings.value("ogcapiclient/last_path", os.path.expanduser("~"), str)
+        self.widget_cache_path.setDefaultRoot(value)
         self.widget_cache_path.setStorageMode(QgsFileWidget.StorageMode.GetDirectory)
+        self.widget_cache_path.fileChanged.connect(self.update_path)
 
         self.button_add = self.buttonBox.button(QDialogButtonBox.StandardButton.Apply)
         self.button_add.setText(self.tr("Add"))
@@ -102,7 +108,8 @@ class OgcApiClientDialog(BASE, WIDGET):
         self.buttonBox.helpRequested.connect(self.open_help)
         self.buttonBox.rejected.connect(self.reject)
 
-        self.button_online.setChecked(True)
+        self.button_online.setChecked(settings.value("ogcapiclient/online", True, bool))
+        self.button_offline.setChecked(not self.button_online.isChecked())
 
     def init_extent_selector(self) -> None:
         """Configures the extent selector widget to output in EPSG:4326."""
@@ -124,12 +131,19 @@ class OgcApiClientDialog(BASE, WIDGET):
         :param checked: Whether the offline mode (radio button) is disabled.
         :type checked: bool
         """
+        settings = QgsSettings()
+        settings.setValue("ogcapiclient/online", checked)
         self.label_cache_path.setVisible(not checked)
         self.widget_cache_path.setVisible(not checked)
         if not checked:
             self.button_add.setText(self.tr("Download"))
         else:
             self.button_add.setText(self.tr("Add"))
+
+    def update_path(self, path: str) -> None:
+        settings = QgsSettings()
+        settings.setValue("ogcapiclient/last_path", path)
+        self.widget_cache_path.setDefaultRoot(path)
 
     def current_row_changed(self, current: QModelIndex, previour: QModelIndex) -> None:
         """Triggered when the  current row in the collections tree is changed.
