@@ -4,11 +4,11 @@ import os
 
 from qgis.core import QgsApplication
 from qgis.gui import QgisInterface
-from qgis.PyQt.QtCore import QCoreApplication, QTranslator, QUrl
+from qgis.PyQt.QtCore import QCoreApplication, Qt, QTranslator, QUrl
 from qgis.PyQt.QtGui import QDesktopServices, QIcon
 from qgis.PyQt.QtWidgets import QAction
 
-from ogcapiclient.gui.ogc_api_client_dialog import OgcApiClientDialog
+from ogcapiclient.gui.ogc_api_client_dock import OgcApiClientDock
 
 PLUGIN_PATH = os.path.dirname(__file__)
 
@@ -29,29 +29,32 @@ class OgcApiClientPlugin:
 
     def initGui(self) -> None:
         """Registers plugin within the QGIS UI."""
-        self.action_open = QAction(self.tr("OGC API Client"), self.iface.mainWindow())
-        self.action_open.setIcon(QIcon(os.path.join(PLUGIN_PATH, "icons", "icon.svg")))
-        self.action_open.setObjectName("openOgcApiClient")
-        self.action_open.triggered.connect(self.open_dialog)
+        self.dock = OgcApiClientDock(self.iface)
+
+        self.action_dock = QAction(self.tr("OGC API Client"), self.iface.mainWindow())
+        self.action_dock.setCheckable(True)
+        self.action_dock.setIcon(QIcon(os.path.join(PLUGIN_PATH, "icons", "icon.svg")))
+        self.action_dock.setObjectName("openOgcApiClient")
+        self.dock.setToggleVisibilityAction(self.action_dock)
 
         self.action_help = QAction(self.tr("Help"), self.iface.mainWindow())
         self.action_help.setObjectName("openOgcApiClientHelp")
         self.action_help.triggered.connect(self.open_help)
 
-        self.iface.addPluginToWebMenu(self.tr("OGC API Client"), self.action_open)
+        self.iface.addPluginToWebMenu(self.tr("OGC API Client"), self.action_dock)
         self.iface.addPluginToWebMenu(self.tr("OGC API Client"), self.action_help)
-        self.iface.addWebToolBarIcon(self.action_open)
+        self.iface.addWebToolBarIcon(self.action_dock)
+
+        self.iface.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.dock)
 
     def unload(self) -> None:
         """Unregisters plugin from the QGIS UI."""
-        self.iface.removePluginWebMenu(self.tr("OGC API Client"), self.action_open)
+        if self.dock:
+            self.dock.deleteLater()
+            self.dock = None
+        self.iface.removePluginWebMenu(self.tr("OGC API Client"), self.action_dock)
         self.iface.removePluginWebMenu(self.tr("OGC API Client"), self.action_help)
-        self.iface.removeWebToolBarIcon(self.action_open)
-
-    def open_dialog(self) -> None:
-        """Opens plugins main dialog."""
-        self.dialog = OgcApiClientDialog(self.iface)
-        self.dialog.show()
+        self.iface.removeWebToolBarIcon(self.action_dock)
 
     def open_help(self) -> None:
         """Opens plugin documentation."""

@@ -10,7 +10,7 @@ from qgis.core import (
     QgsTask,
     QgsTaskManager,
 )
-from qgis.gui import QgisInterface, QgsFileWidget, QgsGui
+from qgis.gui import QgisInterface, QgsDockWidget, QgsFileWidget, QgsGui
 from qgis.PyQt import uic
 from qgis.PyQt.QtCore import QItemSelectionModel, QModelIndex, Qt, QUrl
 from qgis.PyQt.QtGui import QDesktopServices, QStandardItem, QStandardItemModel
@@ -39,27 +39,23 @@ from ogcapiclient.qgis_backend.tasks.layer_preparation_task import LayerPreparat
 from ogcapiclient.qgis_backend.tasks.ogc_discovery_task import OgcDiscoveryTask
 
 PLUGIN_PATH = os.path.split(os.path.dirname(__file__))[0]
-WIDGET, BASE = uic.loadUiType(
-    os.path.join(PLUGIN_PATH, "ui", "ogc_api_client_dialog.ui")
-)
+WIDGET, BASE = uic.loadUiType(os.path.join(PLUGIN_PATH, "ui", "ogc_api_client_dock.ui"))
 
 
-class OgcApiClientDialog(BASE, WIDGET):
-    """Main dialog of the plugin.
+class OgcApiClientDock(QgsDockWidget, WIDGET):
+    """Main dock.
 
     Provides the interface for server connection, AOI selection,
     and collection browsing.
     """
 
-    def __init__(self, iface: QgisInterface, parent: QWidget = None) -> None:
-        """Initialises the dialog.
+    def __init__(self, iface: QgisInterface) -> None:
+        """Initialises the dock.
 
         :param iface: The QGIS interface instance.
         :type iface: QgisInterface
-        :param parent: Optional parent widget.
-        :type parent: QWidget
         """
-        super().__init__(parent)
+        super().__init__()
         self.setupUi(self)
 
         self.iface: QgisInterface = iface
@@ -99,7 +95,6 @@ class OgcApiClientDialog(BASE, WIDGET):
         self.widget_cache_path.setStorageMode(QgsFileWidget.StorageMode.GetDirectory)
         self.widget_cache_path.fileChanged.connect(self.update_path)
 
-        self.button_add = self.buttonBox.button(QDialogButtonBox.StandardButton.Apply)
         self.button_add.setText(self.tr("Add"))
         self.button_add.setEnabled(False)
 
@@ -109,9 +104,8 @@ class OgcApiClientDialog(BASE, WIDGET):
         self.button_edit.clicked.connect(self.edit_connection)
         self.button_remove.clicked.connect(self.remove_connection)
         self.button_online.toggled.connect(self.toggle_offline_mode)
+        self.button_help.clicked.connect(self.open_help)
         self.button_add.clicked.connect(self.prepare_layers)
-        self.buttonBox.helpRequested.connect(self.open_help)
-        self.buttonBox.rejected.connect(self.reject)
 
         self.button_online.setChecked(settings.value("ogcapiclient/online", True, bool))
         self.button_offline.setChecked(not self.button_online.isChecked())
