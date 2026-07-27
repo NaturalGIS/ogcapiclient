@@ -1,6 +1,19 @@
 [general]
 name=OGC API Client for Navigator
 description=OGC API Client for Navigator
+about=Conceptualizado por The Navigator Company
+
+ Este plugin foi desenvolvido no âmbito da Agenda Mobilizadora TransForm, integrado no projeto P1.7. Bases de Dados Geográficas e aplicações para a gestão florestal.
+
+ O projeto é financiado pelo Plano de Recuperação e Resiliência (PRR) português e pela União Europeia através do fundo NextGenerationEU.
+
+
+ Conceptualized by The Navigator Company
+
+ This plugin was developed under the Mobilizing Agenda TransForm, as part of the project P1.7. Advances in Geographical Databases for forestry.
+
+ Funded by the Portuguese Recovery and Resilience Plan (PRR) and by the European Union through the NextGenerationEU fund.
+
 category=Web
 version=1.0.0
 qgisMinimumVersion=4.0
