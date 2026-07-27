@@ -33,7 +33,7 @@ class OgcApiClientPlugin:
 
         self.action_dock = QAction(self.tr("OGC API Client"), self.iface.mainWindow())
         self.action_dock.setCheckable(True)
-        self.action_dock.setIcon(QIcon(os.path.join(PLUGIN_PATH, "icons", "icon.svg")))
+        self.action_dock.setIcon(QIcon(os.path.join(PLUGIN_PATH, "icons", "icon.png")))
         self.action_dock.setObjectName("openOgcApiClient")
         self.dock.setToggleVisibilityAction(self.action_dock)
 
