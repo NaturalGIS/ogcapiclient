@@ -11,7 +11,7 @@ WIDGET, BASE = uic.loadUiType(os.path.join(PLUGIN_PATH, "ui", "about_dialog.ui")
 
 
 class OgcApiClientAboutDialog(BASE, WIDGET):
-    def __init__(self, parent: QWidget = None) -> Mone:
+    def __init__(self, parent: QWidget = None) -> None:
         super().__init__(parent)
         self.setupUi(self)
 
