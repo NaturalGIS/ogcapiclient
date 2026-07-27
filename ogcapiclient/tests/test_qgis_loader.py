@@ -96,13 +96,13 @@ class TestQgisLoader(unittest.TestCase):
 
         self.assertEqual(ctx.exception.error_code, ClientError.SERVER_ERROR)
 
-    def test_get_json_empty_body_raises_empty_response_error(self):
+    def test_get_json_empty_body_raises_server_error(self):
         self.server.handler.add_route("GET", "/empty", 200, b"", "application/json")
 
         with self.assertRaises(OgcApiClientError) as ctx:
             self.loader.get_json(f"{self.server.base_url}/empty")
 
-        self.assertEqual(ctx.exception.error_code, ClientError.EMPTY_RESPONSE)
+        self.assertEqual(ctx.exception.error_code, ClientError.SERVER_ERROR)
 
     def test_get_json_unknown_host_raises_network_error(self):
         with self.assertRaises(OgcApiClientError) as ctx:
@@ -190,13 +190,13 @@ class TestQgisLoader(unittest.TestCase):
 
         self.assertEqual(ctx.exception.error_code, ClientError.SERVER_ERROR)
 
-    def test_get_data_empty_body_raises_empty_response_error(self):
+    def test_get_data_empty_body_raises_server_error(self):
         self.server.handler.add_route("GET", "/empty", 200, b"", "application/json")
 
         with self.assertRaises(OgcApiClientError) as ctx:
             self.loader.get_data(f"{self.server.base_url}/empty")
 
-        self.assertEqual(ctx.exception.error_code, ClientError.EMPTY_RESPONSE)
+        self.assertEqual(ctx.exception.error_code, ClientError.SERVER_ERROR)
 
     def test_get_data_unknown_host_raises_network_error(self):
         with self.assertRaises(OgcApiClientError) as ctx:

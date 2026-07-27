@@ -116,15 +116,8 @@ class QgisLoader:
                 request_feedback.cancel, Qt.ConnectionType.DirectConnection
             )
 
-        flags = (
-            blocking_request.flags()
-            | QgsBlockingNetworkRequest.RequestFlag.EmptyResponseIsValid
-        )
-
         try:
-            result = blocking_request.get(
-                network_request, True, request_feedback, flags
-            )
+            result = blocking_request.get(network_request, True, request_feedback)
             reply = blocking_request.reply()
 
             if request_feedback.isCanceled() or (

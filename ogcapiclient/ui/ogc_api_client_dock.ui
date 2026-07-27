@@ -50,7 +50,7 @@
         </widget>
        </item>
        <item row="2" column="1">
-        <widget class="QgsFileWidget" name="widget_cache_path" native="true"/>
+        <widget class="QgsFileWidget" name="widget_cache_path"/>
        </item>
        <item row="0" column="0">
         <widget class="QRadioButton" name="button_online">
@@ -65,7 +65,7 @@
     <item row="6" column="2">
      <spacer name="horizontalSpacer">
       <property name="orientation">
-       <enum>Qt::Orientation::Horizontal</enum>
+       <enum>Qt::Horizontal</enum>
       </property>
       <property name="sizeHint" stdset="0">
        <size>
@@ -87,7 +87,7 @@
       <property name="title">
        <string>Area of interest</string>
       </property>
-      <property name="collapsed" stdset="0">
+      <property name="collapsed">
        <bool>true</bool>
       </property>
      </widget>
@@ -95,13 +95,13 @@
     <item row="3" column="0" colspan="4">
      <widget class="QTreeView" name="collections_tree">
       <property name="editTriggers">
-       <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+       <set>QAbstractItemView::NoEditTriggers</set>
       </property>
       <property name="alternatingRowColors">
        <bool>true</bool>
       </property>
       <property name="selectionMode">
-       <enum>QAbstractItemView::SelectionMode::ExtendedSelection</enum>
+       <enum>QAbstractItemView::ExtendedSelection</enum>
       </property>
       <property name="sortingEnabled">
        <bool>true</bool>
@@ -165,15 +165,21 @@
  </widget>
  <customwidgets>
   <customwidget>
-   <class>QgsFileWidget</class>
-   <extends>QWidget</extends>
-   <header>qgis.gui</header>
+   <class>QgsCollapsibleGroupBox</class>
+   <extends>QGroupBox</extends>
+   <header>qgscollapsiblegroupbox.h</header>
    <container>1</container>
   </customwidget>
   <customwidget>
    <class>QgsExtentGroupBox</class>
-   <extends>QGroupBox</extends>
-   <header>qgis.gui</header>
+   <extends>QgsCollapsibleGroupBox</extends>
+   <header>qgsextentgroupbox.h</header>
+   <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>QgsFileWidget</class>
+   <extends>QWidget</extends>
+   <header>qgsfilewidget.h</header>
    <container>1</container>
   </customwidget>
  </customwidgets>
