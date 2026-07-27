@@ -8,6 +8,7 @@ from qgis.PyQt.QtCore import QCoreApplication, Qt, QTranslator, QUrl
 from qgis.PyQt.QtGui import QDesktopServices, QIcon
 from qgis.PyQt.QtWidgets import QAction
 
+from ogcapiclient.gui.about_dialog import OgcApiClientAboutDialog
 from ogcapiclient.gui.ogc_api_client_dock import OgcApiClientDock
 
 PLUGIN_PATH = os.path.dirname(__file__)
@@ -37,12 +38,17 @@ class OgcApiClientPlugin:
         self.action_dock.setObjectName("openOgcApiClient")
         self.dock.setToggleVisibilityAction(self.action_dock)
 
+        self.action_about = QAction(self.tr("About"), self.iface.mainWindow())
+        self.action_about.setObjectName("openOgcApiClientAbout")
+        self.action_about.triggered.connect(self.open_about)
+
         self.action_help = QAction(self.tr("Help"), self.iface.mainWindow())
         self.action_help.setObjectName("openOgcApiClientHelp")
         self.action_help.triggered.connect(self.open_help)
 
         self.iface.addPluginToWebMenu(self.tr("OGC API Client"), self.action_dock)
         self.iface.addPluginToWebMenu(self.tr("OGC API Client"), self.action_help)
+        self.iface.addPluginToWebMenu(self.tr("OGC API Client"), self.action_about)
         self.iface.addWebToolBarIcon(self.action_dock)
 
         self.iface.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.dock)
@@ -55,7 +61,13 @@ class OgcApiClientPlugin:
             self.dock = None
         self.iface.removePluginWebMenu(self.tr("OGC API Client"), self.action_dock)
         self.iface.removePluginWebMenu(self.tr("OGC API Client"), self.action_help)
+        self.iface.removePluginWebMenu(self.tr("OGC API Client"), self.action_about)
         self.iface.removeWebToolBarIcon(self.action_dock)
+
+    def open_about(self) -> None:
+        """Opens plugin about dialog."""
+        dialog = OgcApiClientAboutDialog()
+        dialog.exec()
 
     def open_help(self) -> None:
         """Opens plugin documentation."""

@@ -24,6 +24,7 @@ from ogcapiclient.core.models import (
     DownloadedLayer,
     OfflineDownload,
 )
+from ogcapiclient.gui.about_dialog import OgcApiClientAboutDialog
 from ogcapiclient.gui.constants import (
     MAXIMUM_ABSTRACT_WIDTH,
     MAXIMUM_COLUMN_WIDTH,
@@ -105,6 +106,7 @@ class OgcApiClientDock(QgsDockWidget, WIDGET):
         self.button_remove.clicked.connect(self.remove_connection)
         self.button_online.toggled.connect(self.toggle_offline_mode)
         self.button_help.clicked.connect(self.open_help)
+        self.button_about.clicked.connect(self.open_about)
         self.button_add.clicked.connect(self.prepare_layers)
 
         self.button_online.setChecked(settings.value("ogcapiclient/online", True, bool))
@@ -168,6 +170,11 @@ class OgcApiClientDock(QgsDockWidget, WIDGET):
         """
         if current.isValid() and self.task is None:
             self.button_add.setEnabled(True)
+
+    def open_about(self) -> None:
+        """Opens plugin about dialog."""
+        dialog = OgcApiClientAboutDialog()
+        dialog.exec()
 
     def open_help(self) -> None:
         """Opens plugin documentation."""
