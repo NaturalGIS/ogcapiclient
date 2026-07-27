@@ -46,6 +46,7 @@ class OgcApiClientPlugin:
         self.iface.addWebToolBarIcon(self.action_dock)
 
         self.iface.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.dock)
+        self.dock.hide()
 
     def unload(self) -> None:
         """Unregisters plugin from the QGIS UI."""
