@@ -20,7 +20,7 @@ class OgcApiClientAboutDialog(BASE, WIDGET):
         html = self.tr(
             "<p>Conceptualized by The Navigator Company</p>"
             "<p>This plugin was developed under the Mobilizing Agenda TransForm, as part of the project P1.7. Advances in Geographical Databases for forestry.</p>"
-            "<p>Funded by the Portuguese Recovery and Resilience Plan (PRR) and by the European Union through the NextGenerationEU fund.</p>"
+            "<p>Funded by the Portuguese Recovery and Resilience Plan (PRR) and by the European Union through the NextGenerationEU fund.</p><br/>"
         )
         html += f"<img src='{os.path.join(PLUGIN_PATH, 'icons', 'logos.png')}' height=64></img>"
         self.textEdit.setHtml(html)
