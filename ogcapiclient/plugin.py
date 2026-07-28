@@ -18,7 +18,6 @@ class OgcApiClientPlugin:
     def __init__(self, iface: QgisInterface) -> None:
         """Initialized the plugin."""
         self.iface = iface
-        self.dialog = None
 
         locale = QgsApplication.locale()
         qm_path = f"{PLUGIN_PATH}/i18n/ogcapiclient_{locale}.qm"

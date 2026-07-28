@@ -1,3 +1,5 @@
+"""About dialog."""
+
 import os
 
 from qgis.gui import QgsGui

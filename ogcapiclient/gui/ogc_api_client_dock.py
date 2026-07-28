@@ -1,4 +1,4 @@
-"""OGC API client dialog."""
+"""OGC API client dock."""
 
 import contextlib
 import os
