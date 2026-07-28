@@ -2,7 +2,7 @@
 
 import os
 
-from qgis.core import QgsApplication
+from qgis.core import QgsApplication, QgsSettings
 from qgis.gui import QgisInterface
 from qgis.PyQt.QtCore import QCoreApplication, Qt, QTranslator, QUrl
 from qgis.PyQt.QtGui import QDesktopServices, QIcon
@@ -52,6 +52,13 @@ class OgcApiClientPlugin:
 
         self.iface.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.dock)
         self.dock.hide()
+
+        settings = QgsSettings()
+        if settings.value("ogcapiclient/first_run", True, bool):
+            settings.setValue(
+                "ogcapiclient/DGT/url", "https://ogcapi.dgterritorio.gov.pt"
+            )
+            settings.setValue("ogcapiclient/first_run", False)
 
     def unload(self) -> None:
         """Unregisters plugin from the QGIS UI."""
