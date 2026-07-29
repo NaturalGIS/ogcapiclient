@@ -22,9 +22,9 @@ qgisMaximumVersion=4.99
 icon=icons/icon.png
 tags=ogc,api,fetures,tiles
 
-author=NaturalGIS
-email=info@naturalgis.pt
+author=Navigator
+email=user@server.com
 
-homepage=https://github.com/NaturalGIS/ogcapiclient
-tracker=https://github.com/NaturalGIS/ogcapiclient/issues
-repository=https://github.com/NaturalGIS/ogcapiclient
+homepage=https://thenavigatorcompany.com
+tracker=https://thenavigatorcompany.com
+repository=https://thenavigatorcompany.com
