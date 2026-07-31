@@ -29,6 +29,13 @@ class OgcApiClientPlugin:
 
     def initGui(self) -> None:
         """Registers plugin within the QGIS UI."""
+        settings = QgsSettings()
+        if settings.value("ogcapiclient/first_run", True, bool):
+            settings.setValue(
+                "ogcapiclient/DGT/url", "https://ogcapi.dgterritorio.gov.pt"
+            )
+            settings.setValue("ogcapiclient/first_run", False)
+
         self.dock = OgcApiClientDock(self.iface)
 
         self.action_dock = QAction(self.tr("OGC API Client"), self.iface.mainWindow())
@@ -52,13 +59,6 @@ class OgcApiClientPlugin:
 
         self.iface.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.dock)
         self.dock.hide()
-
-        settings = QgsSettings()
-        if settings.value("ogcapiclient/first_run", True, bool):
-            settings.setValue(
-                "ogcapiclient/DGT/url", "https://ogcapi.dgterritorio.gov.pt"
-            )
-            settings.setValue("ogcapiclient/first_run", False)
 
     def unload(self) -> None:
         """Unregisters plugin from the QGIS UI."""
