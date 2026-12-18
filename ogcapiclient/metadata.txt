@@ -20,11 +20,11 @@ qgisMinimumVersion=3.44
 qgisMaximumVersion=4.99
 
 icon=icons/icon.png
-tags=ogc,api,fetures,tiles
+tags=ogc,api,features,tiles
 
-author=Navigator
-email=user@server.com
+author=The Navigator Company
+email=filipe.louro@thenavigatorcompany.com
 
 homepage=https://thenavigatorcompany.com
-tracker=https://thenavigatorcompany.com
-repository=https://thenavigatorcompany.com
+tracker=https://github.com/TheNavigatorCompany/ogcapiclient/issues
+repository=https://github.com/TheNavigatorCompany/ogcapiclient
